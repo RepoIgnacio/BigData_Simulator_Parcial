@@ -1,0 +1,63 @@
+{
+ "plataforma": "parcial",
+ "version": 1,
+ "kdf": {
+  "algoritmo": "scrypt",
+  "N": 16384,
+  "r": 8,
+  "p": 1,
+  "largo": 32
+ },
+ "codigos": [
+  {
+   "id": "P01",
+   "sal": "c46fbe7fb704159ea5b6c0f4bffe68cc",
+   "hash": "5bf8e87384cecb4e22f59589af3674b29db2c227a9072ae1f870fff11d7f149c"
+  },
+  {
+   "id": "P02",
+   "sal": "58ae480c0dabd75ab6376cbac75b1603",
+   "hash": "f6b040ad9d7fc6d4040b56df4b241298877a1102b32ef08a9c9e0937180c6171"
+  },
+  {
+   "id": "P03",
+   "sal": "96ab05a34a57d12e1e90f5181ff5d561",
+   "hash": "657f8909b829bbb620a9631ab70daf7e9e880799f4359325ab4b66c4c5f55711"
+  },
+  {
+   "id": "P04",
+   "sal": "387f5656cd8f02a12f30720054befb9e",
+   "hash": "9ce67ecb77211ea5ef2f87a1a18d335cfba35509f8f6da63991d4611ac1e98a1"
+  },
+  {
+   "id": "P05",
+   "sal": "7c0fc7116fd72ad60e86b2539b5a6406",
+   "hash": "c80a73ae36ebf070ffcf63cc770981d6693be9d21cb3444964b85ef1e3a41289"
+  },
+  {
+   "id": "P06",
+   "sal": "11cc738cbcd032241ff41e5fa83864f4",
+   "hash": "30b36c6c823134e5294111704983e908327b9ea22bb0516493ff22f53fb5cf5c"
+  },
+  {
+   "id": "P07",
+   "sal": "84e922cc7e7935d38b054358ce3c44d4",
+   "hash": "d08c1143e15dd561afe193939d9dfa02bbff789934625945fa2c4880fc9869e0"
+  },
+  {
+   "id": "P08",
+   "sal": "88b67118f863e405277c9c56f8287247",
+   "hash": "963af046e7b8382971049d498c387e5fc58f3ec84cdb59863f233943bb9ee4bd"
+  },
+  {
+   "id": "P09",
+   "sal": "1365dd1460075705534cee4ce5786382",
+   "hash": "fee068c41ee33e13dca3d2138c213b99dc960b483294bab218a81615dc7f5fba"
+  },
+  {
+   "id": "P10",
+   "sal": "c3d7f48cc12587b82f87b9c68b66c30a",
+   "hash": "4231d997ee4482504754417dff332ae4ab28f24544d64324c8492f86dd4234f4"
+  }
+ ]
+}

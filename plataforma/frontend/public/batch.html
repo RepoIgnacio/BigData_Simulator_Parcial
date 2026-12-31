@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Procesamiento batch · Evaluaciones parciales · Centro de datos Asignatura Big Data</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="plataforma-parcial">
+  <header class="cabecera">
+    <div class="interior">
+      <div class="marca">
+        <p class="sobretitulo">Centro de datos Asignatura Big Data · Evaluaciones parciales</p>
+        <h1>Parcial 2: procesamiento batch <span class="insignia-parcial">Evaluación</span></h1>
+      </div>
+      <img class="logo" src="img/logo-duoc.png" alt="Duoc UC">
+    </div>
+  </header>
+  <div class="barra-sitio">
+    <div class="interior">
+      <nav class="migas" aria-label="Ubicación"><a href="index.html">Inicio</a><span>›</span><strong>Procesamiento batch</strong><span>·</span><a href="streaming.html">Ir a streaming</a></nav>
+      <div class="estado-clave" id="estado-clave"></div>
+    </div>
+  </div>
+
+  <main>
+    <section class="tarjeta" aria-labelledby="caso">
+      <h2 id="caso">El caso: Citi Bike en Jersey City y Hoboken</h2>
+      <p>Citi Bike opera bicicletas compartidas, clásicas y eléctricas, en una red de <strong>estaciones con anclajes</strong> en Jersey City y Hoboken. Cada mañana laboral las estaciones residenciales se vacían y las cercanas al tren (PATH) se llenan; en la tarde ocurre al revés. Cuando una estación queda vacía nadie puede arrendar, y cuando queda llena nadie puede devolver. El equipo de operaciones mueve bicicletas en camiones, pero decide sin datos.</p>
+      <div class="recuadro"><strong>Pregunta del parcial:</strong> ¿qué estaciones pierden o acumulan bicicletas, a qué hora ocurre y quiénes las usan, durante enero a abril de <span class="periodo-datos">el periodo de tus datos</span>?</div>
+      <div class="cuadricula c2">
+        <div>
+          <h3>Qué contiene el lote</h3>
+          <ul>
+            <li><strong>Viajes:</strong> un registro por viaje, con estación y hora de inicio y término, tipo de bicicleta y tipo de usuario (miembro u ocasional). Un archivo CSV por mes.</li>
+            <li><strong>Estaciones:</strong> el maestro de la red: código, identificador GBFS, nombre, ciudad, coordenadas y capacidad (anclajes).</li>
+            <li><strong>Parámetros de estación:</strong> viajes que salen y llegan por hora en hora punta, y los umbrales con que una estación se considera por vaciarse o por llenarse.</li>
+          </ul>
+          <div class="nota">Los viajes son los que publica Citi Bike (Citi Bike System Data), llevados al periodo de tus datos. Llegan <strong>como los entrega el sistema fuente</strong>, con problemas de calidad: detectarlos y tratarlos es parte de la evaluación. Aquí no se corrigen.</div>
+        </div>
+        <div>
+          <h3>Qué harás en el parcial</h3>
+          <ol class="pasos">
+            <li><strong>Ingesta:</strong> dejar el lote en tu zona <code>raw</code> de Amazon S3 y comprobar que llegó completo.</li>
+            <li><strong>Transformación y calidad:</strong> perfilar y limpiar los viajes de enero con Glue DataBrew.</li>
+            <li><strong>Data lake:</strong> catalogar con Glue Crawler y consultar con Athena.</li>
+            <li><strong>Procesamiento de los cuatro meses:</strong> aplicar las reglas con un trabajo de Glue ETL (PySpark) y escribir Parquet particionado.</li>
+            <li><strong>Visualización y recomendación:</strong> construir un tablero en Superset y recomendar dónde rebalancear.</li>
+          </ol>
+          <p class="pequeno">Son los mismos servicios de las actividades semanales de batch. Lo que construyas aquí es la base del parcial 3, donde el estado de las estaciones llegará en tiempo real.</p>
+        </div>
+      </div>
+    </section>
+    <section class="tarjeta" aria-labelledby="arq">
+      <h2 id="arq">Recorrido de los datos</h2>
+      <div class="recorrido" role="img" aria-label="Centro de datos, Amazon S3 zona raw, Glue DataBrew o Glue ETL, Amazon S3 zona curated, Glue Crawler y Data Catalog, Amazon Athena, Superset">
+        <div class="paso origen"><strong>Centro de datos</strong><span>esta página</span></div><div class="flecha">›</div>
+        <div class="paso almacen"><strong>Amazon S3</strong><span>export_batch / raw</span></div><div class="flecha">›</div>
+        <div class="paso proceso"><strong>DataBrew y Glue ETL</strong><span>calidad y transformación</span></div><div class="flecha">›</div>
+        <div class="paso almacen"><strong>Amazon S3</strong><span>curated (Parquet)</span></div><div class="flecha">›</div>
+        <div class="paso proceso"><strong>Glue Crawler y Catalog</strong><span>esquema</span></div><div class="flecha">›</div>
+        <div class="paso proceso"><strong>Amazon Athena</strong><span>consultas SQL</span></div><div class="flecha">›</div>
+        <div class="paso visual"><strong>Superset</strong><span>tablero</span></div>
+      </div>
+    </section>
+
+    <section class="tarjeta verde" aria-labelledby="datos">
+      <h2 id="datos">Datos disponibles</h2>
+      <div class="cuadricula c4">
+        <div class="indicador"><div class="valor" id="k-viajes">...</div><div class="nombre">Viajes</div></div>
+        <div class="indicador"><div class="valor" id="k-estaciones">...</div><div class="nombre">Estaciones</div></div>
+        <div class="indicador verde"><div class="valor" id="k-anclajes">...</div><div class="nombre">Anclajes (capacidad total)</div></div>
+        <div class="indicador amarillo"><div class="valor" id="k-agregados">...</div><div class="nombre">Viajes agregados por ti</div></div>
+        <div class="indicador"><div class="valor" id="k-jc">...</div><div class="nombre">Estaciones en Jersey City</div></div>
+        <div class="indicador"><div class="valor" id="k-hb">...</div><div class="nombre">Estaciones en Hoboken</div></div>
+      </div>
+      <h3>Archivos del lote</h3>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Archivo</th><th>Dato</th><th class="num">Filas</th></tr></thead>
+        <tbody id="tb-archivos"></tbody>
+      </table></div>
+    </section>
+
+    <section class="tarjeta amarilla" aria-labelledby="exportar">
+      <h2 id="exportar">Extraer datos batch</h2>
+      <p>El archivo queda en el bucket de S3 de tu plataforma de evaluaciones parciales (<code id="info-bucket">...</code>), dentro de <code>export_batch/</code>. Cada exportación reemplaza el archivo anterior de su carpeta.</p>
+      <div class="fila-botones">
+        <button type="button" class="amarillo" id="btn-todo">Exportar todo el lote (CSV)</button>
+      </div>
+      <p class="pequeno">O elige un conjunto:</p>
+      <div class="fila-botones">
+        <button type="button" class="secundario" data-exp="viajes">Solo viajes</button>
+        <button type="button" class="secundario" data-exp="maestros" data-formato="csv">Maestros en CSV</button>
+        <button type="button" class="secundario" data-exp="maestros" data-formato="parquet">Maestros en Parquet</button>
+      </div>
+      <div id="resultado-export"></div>
+      <h3>Carpetas que se crean en tu bucket</h3>
+      <div class="tabla-wrap libre"><table>
+        <thead><tr><th>Ruta</th><th>Contenido</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">export_batch/viajes/viajes_AAAA-MM.csv</td><td>Un archivo por mes, de enero a abril. Si agregas viajes, también <code>viajes_agregados.csv</code></td></tr>
+          <tr><td class="mono">export_batch/estaciones/estaciones.csv</td><td>Y lo mismo para <code>parametros_estacion</code>: una carpeta por tabla</td></tr>
+          <tr><td class="mono">export_batch/parquet/&lt;tabla&gt;/&lt;tabla&gt;.parquet</td><td>Los maestros en formato Parquet</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Historial de exportaciones</h3>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Fecha (UTC)</th><th>Archivo</th><th>Formato</th><th class="num">Filas</th><th>Ubicación en S3</th></tr></thead>
+        <tbody id="tb-historial"></tbody>
+      </table></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="controles">
+      <h2 id="controles">Valores de control de tu entorno</h2>
+      <p>Úsalos para comprobar que tu ingesta llegó completa. <strong>Periodo de los datos: <span class="periodo-datos">...</span></strong>. Al crear tu entorno se cargan los datos del periodo anterior al actual; si el periodo del enunciado es otro, usa siempre los valores de esta página. Las cifras de limpieza y de negocio son parte de lo que se evalúa: las obtienes tú.</p>
+      <div id="ctl-contenido"><p class="pequeno">Cargando...</p></div>
+    </section>
+    <section class="tarjeta" aria-labelledby="ultimos">
+      <h2 id="ultimos">Últimos 10 registros de la base</h2>
+      <p>Así sabes qué datos tienes almacenados. Los registros más nuevos aparecen primero.</p>
+      <div class="selector-dataset" id="selector" role="group" aria-label="Conjunto de datos"></div>
+      <div class="tabla-wrap ancha"><table>
+        <thead id="th-ultimos"></thead>
+        <tbody id="tb-ultimos"></tbody>
+      </table></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="agregar">
+      <h2 id="agregar">Agregar más datos</h2>
+      <p>Puedes sumar viajes a la base. Quedan en un archivo propio (<code>viajes_agregados.csv</code>) en la siguiente exportación, con los nombres y coordenadas de las estaciones del maestro.</p>
+      <h3>Un viaje</h3>
+      <form class="formulario" id="frm-viaje" autocomplete="off">
+        <div><label for="j-inicio">Estación de inicio</label><select id="j-inicio" required></select></div>
+        <div><label for="j-termino">Estación de término</label><select id="j-termino" required></select></div>
+        <div><label for="j-tipo">Tipo de bicicleta</label><select id="j-tipo"><option value="electric_bike">Eléctrica (electric_bike)</option><option value="classic_bike">Clásica (classic_bike)</option></select></div>
+        <div><label for="j-usuario">Tipo de usuario</label><select id="j-usuario"><option value="member">Miembro (member)</option><option value="casual">Ocasional (casual)</option></select></div>
+        <div><label for="j-inicio-fecha">Inicio (vacío = ahora)</label><input id="j-inicio-fecha" type="datetime-local" step="1"></div>
+        <div><label for="j-duracion">Duración (minutos)</label><input id="j-duracion" type="number" min="1" max="1440" value="10" required></div>
+        <div class="todo fila-botones"><button type="submit" class="amarillo">Agregar viaje</button><span class="pequeno">El ride_id se genera solo.</span></div>
+      </form>
+
+      <h3>Volver al lote original</h3>
+      <div class="fila-botones">
+        <button type="button" class="peligro" id="btn-restablecer">Eliminar lo que agregué</button>
+        <span class="pequeno">Borra los viajes agregados. El lote original no se toca.</span>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="superset">
+      <h2 id="superset">Conexión para la visualización con Superset</h2>
+      <div id="bloque-superset"></div>
+    </section>
+  </main>
+  <footer class="pie"><span class="firma"><strong>Desarrollado por Ignacio Andrés Pastenet Muñoz</strong><br>Docente y Coordinador de Línea Cloud<br>Duoc UC · BIY7131 Big Data</span><a href="index.html">Volver al Centro de datos</a></footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/batch.js"></script>
+</body>
+</html>

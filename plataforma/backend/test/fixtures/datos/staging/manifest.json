@@ -1,0 +1,17 @@
+[
+ {
+  "archivo": "viajes_2025-01.csv",
+  "dataset": "viajes",
+  "formato": "estandar"
+ },
+ {
+  "archivo": "viajes_2025-02.csv",
+  "dataset": "viajes",
+  "formato": "truncado"
+ },
+ {
+  "archivo": "viajes_2025-03.csv",
+  "dataset": "viajes",
+  "formato": "legado"
+ }
+]

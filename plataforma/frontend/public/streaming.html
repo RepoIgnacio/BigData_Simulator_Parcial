@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Procesamiento streaming · Evaluaciones parciales · Centro de datos Asignatura Big Data</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="plataforma-parcial">
+  <header class="cabecera">
+    <div class="interior">
+      <div class="marca">
+        <p class="sobretitulo">Centro de datos Asignatura Big Data · Evaluaciones parciales</p>
+        <h1>Parcial 3: procesamiento streaming <span class="insignia-parcial">Evaluación</span></h1>
+      </div>
+      <img class="logo" src="img/logo-duoc.png" alt="Duoc UC">
+    </div>
+  </header>
+  <div class="barra-sitio">
+    <div class="interior">
+      <nav class="migas" aria-label="Ubicación"><a href="index.html">Inicio</a><span>›</span><strong>Procesamiento streaming</strong><span>·</span><a href="batch.html">Ir a batch</a></nav>
+      <div class="estado-clave" id="estado-clave"></div>
+    </div>
+  </div>
+
+  <main>
+    <section class="tarjeta" aria-labelledby="caso">
+      <h2 id="caso">El caso: Citi Bike, ahora en tiempo real</h2>
+      <p>Con el histórico de viajes ya procesado, operaciones hace una nueva pregunta: <strong>¿qué estaciones están vacías o llenas en este momento, y a cuáles conviene llevar un camión primero?</strong> El estado de cada estación llega como un evento cada vez que alguien arrienda o devuelve una bicicleta, con el mismo formato del feed público GBFS de Citi Bike. Tu equipo debe procesarlos, almacenarlos y mostrarlos mientras ocurren.</p>
+      <div class="recuadro"><strong>Pregunta del parcial:</strong> ¿qué estaciones están vacías, por vaciarse, llenas o por llenarse ahora, y cuánta demanda tienen según el histórico del parcial 2?</div>
+      <div class="cuadricula c2">
+        <div>
+          <h3>Qué eventos llegan</h3>
+          <ul>
+            <li><code>viaje_iniciado</code>: un viaje que comienza (<code>ride_id</code>, <code>station_id</code> de origen, <code>rideable_type</code> y <code>member_casual</code>), con <code>started_at</code> en ISO.</li>
+            <li><code>estado_estacion</code>: las bicicletas y anclajes de una estación, con los nombres de GBFS <code>station_status</code>: <code>num_bikes_available</code>, <code>num_ebikes_available</code>, <code>num_docks_available</code>, <code>is_renting</code>, <code>is_returning</code> y <code>last_reported</code> (segundos desde 1970).</li>
+            <li>Los eventos identifican la estación con <code>station_id</code> (el de GBFS). Para saber su código, nombre y umbrales hay que cruzarlo con el maestro de estaciones del parcial 2.</li>
+            <li>Las bicicletas parten del estado con que terminó el histórico. Cuando una estación queda bajo su umbral, un camión de rebalanceo llega después de la demora configurada.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Qué harás en el parcial</h3>
+          <ol class="pasos">
+            <li><strong>Ingesta:</strong> un productor en CloudShell lee los eventos de este centro de datos y los envía a Kinesis Data Streams.</li>
+            <li><strong>Procesamiento y almacenamiento:</strong> una función Lambda valida y transforma; Firehose entrega a S3.</li>
+            <li><strong>Consulta y visualización:</strong> Glue y Athena depuran repeticiones y cruzan con el maestro; un panel en Superset marca las estaciones que necesitan rebalanceo.</li>
+            <li><strong>Recomendación:</strong> con el escenario de hora punta, decidir a qué estaciones llevar bicicletas primero.</li>
+          </ol>
+          <p class="pequeno">Son los mismos servicios de las actividades semanales de streaming.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="arq">
+      <h2 id="arq">Recorrido de los eventos</h2>
+      <div class="recorrido" role="img" aria-label="Centro de datos, productor en CloudShell, Kinesis Data Streams, Firehose con Lambda, Amazon S3, Glue Crawler, Athena y Superset">
+        <div class="paso origen"><strong>Centro de datos</strong><span>feed de eventos</span></div><div class="flecha">›</div>
+        <div class="paso proceso"><strong>Productor</strong><span>CloudShell · Python</span></div><div class="flecha">›</div>
+        <div class="paso proceso"><strong>Kinesis Data Streams</strong><span>citibike-stream</span></div><div class="flecha">›</div>
+        <div class="paso proceso"><strong>Firehose + Lambda</strong><span>valida y transforma</span></div><div class="flecha">›</div>
+        <div class="paso almacen"><strong>Amazon S3</strong><span>processed</span></div><div class="flecha">›</div>
+        <div class="paso proceso"><strong>Glue y Athena</strong><span>catálogo y SQL</span></div><div class="flecha">›</div>
+        <div class="paso visual"><strong>Superset</strong><span>panel</span></div>
+      </div>
+    </section>
+
+    <section class="tarjeta verde" aria-labelledby="estado">
+      <h2 id="estado">Estado del flujo</h2>
+      <div class="cuadricula c4">
+        <div class="indicador"><div class="valor chico" id="s-modo">...</div><div class="nombre">Fuente de eventos</div></div>
+        <div class="indicador verde"><div class="valor" id="s-total">...</div><div class="nombre">Eventos en la base</div></div>
+        <div class="indicador"><div class="valor chico" id="s-tipos">...</div><div class="nombre">Viajes · Estados</div></div>
+        <div class="indicador amarillo"><div class="valor" id="s-publicados">...</div><div class="nombre">Publicados en Kinesis</div></div>
+        <div class="indicador amarillo"><div class="valor" id="s-vaciarse">...</div><div class="nombre">Estaciones vacías o por vaciarse</div></div>
+        <div class="indicador"><div class="valor" id="s-llenarse">...</div><div class="nombre">Estaciones llenas o por llenarse</div></div>
+        <div class="indicador"><div class="valor chico" id="s-simulacion">...</div><div class="nombre">Sin bicicleta · Rebalanceos</div></div>
+        <div class="indicador"><div class="valor chico" id="s-ultimo">...</div><div class="nombre">Último evento (UTC)</div></div>
+      </div>
+      <div id="aviso-error"></div>
+    </section>
+
+    <section class="tarjeta amarilla" aria-labelledby="control">
+      <h2 id="control">Fuente de eventos</h2>
+      <form class="formulario" id="frm-fuente" autocomplete="off">
+        <div class="ancho">
+          <label for="c-modo">Fuente</label>
+          <select id="c-modo"><option value="detenido">Detenida</option><option value="simulador">Simulador de viajes y estaciones</option></select>
+        </div>
+        <div><label for="c-vpm">Viajes por minuto</label><input id="c-vpm" type="number" min="1" max="600" step="1" value="60"></div>
+        <div><label for="c-demora">Rebalanceo tarda (segundos)</label><input id="c-demora" type="number" min="5" max="600" value="60"></div>
+        <div>
+          <label for="c-escenario">Escenario</label>
+          <select id="c-escenario"><option value="normal">Normal</option><option value="hora_punta">Hora punta: las residenciales se vacían</option></select>
+        </div>
+        <div class="ancho"><label class="opcion" for="c-defectos"><input id="c-defectos" type="checkbox"> Incluir eventos con defectos</label></div>
+        <div class="todo"><label class="opcion" for="c-publicar"><input id="c-publicar" type="checkbox"> Publicar los eventos en Kinesis desde esta aplicación (opcional)</label></div>
+        <div class="ancho"><label for="c-stream">Nombre del flujo de Kinesis</label><input id="c-stream" value="citibike-stream"></div>
+        <div><label for="c-region">Región</label><input id="c-region" value="us-east-1"></div>
+        <div class="fila-botones" style="align-self:end">
+          <button type="submit" class="amarillo">Aplicar</button>
+          <button type="button" class="secundario" id="btn-kinesis">Comprobar flujo</button>
+        </div>
+      </form>
+      <div class="nota">
+        <strong>Lo habitual:</strong> inicia el simulador aquí y ejecuta el productor desde CloudShell (más abajo): él lee estos eventos y los envía a <em>tu</em> flujo de Kinesis. La publicación directa desde esta aplicación es una alternativa para probar.<br>
+        <strong>Tiempo acelerado:</strong> un viaje dura entre 20 segundos y 2 minutos de simulación. Al iniciar, el simulador envía el estado de todas las estaciones.<br>
+        <strong>Hora punta:</strong> como en la mañana laboral, las estaciones residenciales pierden bicicletas y las cercanas al tren se llenan; verás estaciones vacías y llegar los rebalanceos.<br>
+        <strong>Eventos con defectos:</strong> bicicletas negativas, más eléctricas que bicicletas, estaciones que no existen en el maestro, tipo de bicicleta <code>scooter</code> y viajes repetidos. Tu Lambda y tu consulta de Athena deben tratarlos.
+      </div>
+      <div id="resultado-kinesis"></div>
+      <div class="fila-botones">
+        <button type="button" class="peligro" id="btn-reiniciar">Reiniciar: borrar eventos y volver a las bicicletas iniciales</button>
+      </div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="ultimos">
+      <h2 id="ultimos">Últimos 10 eventos</h2>
+      <div class="fila-botones">
+        <label class="opcion" for="auto"><input id="auto" type="checkbox" checked> Actualizar cada 2 segundos</label>
+        <button type="button" class="secundario" id="btn-refrescar">Actualizar ahora</button>
+      </div>
+      <div class="tabla-wrap ancha"><table>
+        <thead><tr>
+          <th class="num">ID</th><th>Evento</th><th>Estación</th><th>Viaje</th><th>Bicicleta</th><th>Usuario</th><th class="num">Bicis</th><th class="num">Eléctr.</th><th class="num">Anclajes</th><th>Hora (UTC)</th><th>Origen</th><th>Kinesis</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="tb-eventos"></tbody>
+      </table></div>
+
+      <h3>Crear un evento</h3>
+      <form class="formulario" id="frm-evento" autocomplete="off">
+        <div><label for="e-tipo">Tipo de evento</label>
+          <select id="e-tipo"><option value="estado_estacion">Estado de estación (estado_estacion)</option><option value="viaje_iniciado">Viaje que comienza (viaje_iniciado)</option></select></div>
+        <div class="ancho"><label for="e-estacion">Estación</label><select id="e-estacion" required></select></div>
+        <div data-solo="estado_estacion"><label for="e-bicis">Bicicletas disponibles</label><input id="e-bicis" type="number" value="5" required></div>
+        <div data-solo="estado_estacion"><label for="e-elec">De ellas, eléctricas</label><input id="e-elec" type="number" value="2" required></div>
+        <div data-solo="estado_estacion"><label for="e-anclajes">Anclajes libres</label><input id="e-anclajes" type="number" value="10" required></div>
+        <div data-solo="viaje_iniciado" hidden><label for="e-tipo-bici">Tipo de bicicleta</label><input id="e-tipo-bici" list="lista-tipos" value="electric_bike" maxlength="40"><datalist id="lista-tipos"><option value="electric_bike"><option value="classic_bike"></datalist></div>
+        <div data-solo="viaje_iniciado" hidden><label for="e-usuario">Tipo de usuario</label><select id="e-usuario"><option value="member">member</option><option value="casual">casual</option></select></div>
+        <div><label for="e-hora">Hora UTC (vacío = ahora)</label><input id="e-hora" type="datetime-local" step="1"></div>
+        <div class="todo"><label class="opcion" for="e-publicar"><input id="e-publicar" type="checkbox"> Publicar este evento en Kinesis aunque la publicación automática esté desactivada</label></div>
+        <div class="todo fila-botones"><button type="submit" class="amarillo">Crear evento</button>
+          <span class="pequeno">Prueba bicicletas negativas o un tipo de bicicleta <code>scooter</code>: tu Lambda debe rechazarlos. Un estado con 0 bicicletas aparece como estación vacía en el panel.</span></div>
+      </form>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="critico">
+      <h2 id="critico">Estaciones que necesitan rebalanceo ahora</h2>
+      <p>Estaciones cuyo último estado informado está en o bajo su umbral de vacía, o en o sobre su umbral de llena. Es la misma regla que construirás en Athena con los parámetros de estación del parcial 2.</p>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Estación</th><th>Nombre</th><th>Ciudad</th><th class="num">Bicicletas</th><th class="num">Anclajes libres</th><th class="num">Umbral vacía</th><th class="num">Umbral llena</th><th>Estado</th></tr></thead>
+        <tbody id="tb-critico"></tbody>
+      </table></div>
+    </section>
+
+    <section class="tarjeta verde" aria-labelledby="archivos">
+      <h2 id="archivos">Archivos del parcial</h2>
+      <p>Descarga lo que usarás en el parcial. Para ejecutar el productor, reemplaza <code>&lt;IP&gt;</code> por la dirección de este centro de datos.</p>
+      <div id="descargas"></div>
+      <h3>Ejecutar el productor en CloudShell</h3>
+      <div id="bloque-productor"></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="exportar">
+      <h2 id="exportar">Extraer datos streaming</h2>
+      <p>Deja los eventos como archivos en el bucket de S3 de tu plataforma de evaluaciones parciales (<code id="info-bucket">...</code>), dentro de <code>export_streaming/</code>. Sirven, por ejemplo, de respaldo si el laboratorio bloquea la entrega de Firehose.</p>
+      <div class="fila-botones">
+        <button type="button" class="amarillo" id="btn-exp-proc">Exportar eventos procesados (JSONL)</button>
+        <button type="button" class="amarillo" id="btn-exp-raw">Exportar eventos originales (JSONL)</button>
+      </div>
+      <div id="resultado-export"></div>
+      <div class="tabla-wrap libre"><table>
+        <thead><tr><th>Ruta</th><th>Contenido</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">export_streaming/procesado/procesados.jsonl</td><td>Con la forma de la salida de la función Lambda (<code>minuto_utc</code>, <code>fecha_utc</code>...). Solo los eventos que la Lambda acepta.</td></tr>
+          <tr><td class="mono">export_streaming/raw/eventos_citibike.jsonl</td><td>Con la forma de lo que recibe Kinesis. Incluye los eventos inválidos.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Historial de exportaciones</h3>
+      <div class="tabla-wrap"><table>
+        <thead><tr><th>Fecha (UTC)</th><th>Formato</th><th class="num">Filas</th><th>Archivo</th></tr></thead>
+        <tbody id="tb-historial"></tbody>
+      </table></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="integracion">
+      <h2 id="integracion">Conecta otros servicios con esta aplicación</h2>
+      <p>Cualquier servicio puede enviar eventos a este endpoint y aparecerán en la tabla y en tu panel. Las operaciones que escriben exigen la clave en la cabecera <code>x-api-key</code>.</p>
+      <div id="bloque-integracion"></div>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="superset">
+      <h2 id="superset">Conexión para la visualización con Superset</h2>
+      <div id="bloque-superset"></div>
+    </section>
+  </main>
+
+  <dialog id="dlg-editar" aria-labelledby="dlg-editar-t">
+    <div class="titulo" id="dlg-editar-t">Editar evento</div>
+    <form method="dialog" class="cuerpo" id="frm-editar">
+      <input type="hidden" id="ed-id"><input type="hidden" id="ed-tipo">
+      <div id="ed-estado">
+        <label for="ed-bicis">Bicicletas disponibles</label><input id="ed-bicis" type="number">
+        <label for="ed-elec" style="margin-top:8px">De ellas, eléctricas</label><input id="ed-elec" type="number">
+        <label for="ed-anclajes" style="margin-top:8px">Anclajes libres</label><input id="ed-anclajes" type="number">
+      </div>
+      <div id="ed-viaje" hidden>
+        <label for="ed-tipo-bici">Tipo de bicicleta</label><input id="ed-tipo-bici" list="lista-tipos" maxlength="40">
+        <label for="ed-usuario" style="margin-top:8px">Tipo de usuario</label><input id="ed-usuario" maxlength="40">
+      </div>
+      <label for="ed-hora" style="margin-top:8px">Hora UTC</label><input id="ed-hora" type="datetime-local" step="1">
+      <label class="opcion" for="ed-publicar" style="margin-top:10px"><input id="ed-publicar" type="checkbox"> Publicar el evento corregido en Kinesis</label>
+      <div class="fila-botones"><button type="submit" class="amarillo">Guardar</button><button type="button" class="secundario" id="ed-cancelar">Cancelar</button></div>
+    </form>
+  </dialog>
+
+  <footer class="pie"><span class="firma"><strong>Desarrollado por Ignacio Andrés Pastenet Muñoz</strong><br>Docente y Coordinador de Línea Cloud<br>Duoc UC · BIY7131 Big Data</span><a href="index.html">Volver al Centro de datos</a></footer>
+  <script src="js/common.js"></script>
+  <script src="js/bloqueo.js"></script>
+</body>
+</html>
